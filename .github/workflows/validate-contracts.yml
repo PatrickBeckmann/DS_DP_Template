@@ -1,15 +1,15 @@
 name: Validate contracts
 
 on:
-  pull\_request:
-  workflow\_dispatch:
+  pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 env:
-  PRODUCT\_FOLDER: DP\_Template
-  GOVERNANCE\_REPO: PatrickBeckmann/DS\_Governance\_Agent
+  PRODUCT_FOLDER: DP_Template
+  GOVERNANCE_REPO: PatrickBeckmann/DS_Governance_Agent
 
 jobs:
   validate:
@@ -19,28 +19,26 @@ jobs:
       - name: Check out product repository
         uses: actions/checkout@v4
 
-```
-  - name: Set up Python
-    uses: actions/setup-python@v5
-    with:
-      python-version: "3.12"
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
 
-  - name: Install tooling
-    run: pip install pyyaml jsonschema openapi-spec-validator
+      - name: Install tooling
+        run: pip install pyyaml jsonschema openapi-spec-validator
 
-  - name: Validate contracts against ODPS v0.9.0, ODCS v3.0.1 and OpenAPI
-    run: python src/logic/validate_contracts.py
+      - name: Validate contracts against ODPS v0.9.0, ODCS v3.0.1 and OpenAPI
+        run: python src/logic/validate_contracts.py
 
-  - name: Check out governance repository
-    uses: actions/checkout@v4
-    with:
-      repository: ${{ env.GOVERNANCE_REPO }}
-      token: ${{ secrets.GOVERNANCE_TOKEN }}
-      path: governance
+      - name: Check out governance repository
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.GOVERNANCE_REPO }}
+          token: ${{ secrets.GOVERNANCE_TOKEN }}
+          path: governance
 
-  - name: Check versions against published documents
-    run: |
-      set -euo pipefail
-      mapfile -t files < <(find contracts -name '*.yaml' | sort)
-      python governance/src/logic/governance.py check "$PRODUCT_FOLDER" "${files[@]}"
-```
+      - name: Check versions against published documents
+        run: |
+          set -euo pipefail
+          mapfile -t files < <(find contracts -name '*.yaml' | sort)
+          python governance/src/logic/governance.py check "$PRODUCT_FOLDER" "${files[@]}"
