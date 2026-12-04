@@ -1,5 +1,5 @@
 # Open Data Contract Standard (ODCS) v3.0.1
-# Re-run trigger: governance workflow now published in Langdock.
+# Re-run 2: triggering the Langdock governance workflow.
 apiVersion: v3.0.1
 kind: DataContract
 
