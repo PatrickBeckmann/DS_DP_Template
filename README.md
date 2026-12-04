@@ -19,7 +19,22 @@ python src/logic/customers.py
 
 This writes `local/sample_data/customers.csv` (200 rows, fixed seed).
 
-The Governance Agent reads these files from this repository and publishes the active versions to `DS_Governance_Agent`.
+## Checks and publishing
+
+Two workflows in `.github/workflows/` connect this repository to the Governance Agent.
+
+| Workflow | Runs on | What it does |
+| --- | --- | --- |
+| Validate contracts | every pull request | Validates each contract against its standard (ODPS v0.9.0 and ODCS v3.0.1 JSON Schemas, OpenAPI specification). Then checks that a changed contract has a new version number. |
+| Publish to governance | push to `main` that changes `contracts/` | Validates again, publishes each contract as the active version in `DS_Governance_Agent`, and commits the result there. |
+
+Rules that follow from this:
+
+- **Bump the version when a contract changes.** A changed document that reuses a published version fails the pull request check.
+- **Merging is the publish step.** Nothing reaches the governance repository from a branch that has not been merged.
+- **Publishing needs the secret `GOVERNANCE_TOKEN`** in this repository. It must be a token with contents write access to `DS_Governance_Agent`.
+
+The schemas are fetched from pinned release tags (`v0.9.0`, `v3.0.1`) in `src/logic/validate_contracts.py`. Move to a newer standard release deliberately, by changing those tags and the contract versions together.
 
 ## Scope
 
@@ -31,6 +46,9 @@ The Governance Agent reads these files from this repository and publishes the ac
 
 ```
 DS_DP_Template/
+├── .github/workflows/        # Contract validation and publishing
+│   ├── validate-contracts.yml
+│   └── publish-to-governance.yml
 ├── configs/                  # Conda environments and configurable parameters
 │   ├── conda_train.yaml
 │   ├── conda_inference.yaml
@@ -45,6 +63,7 @@ DS_DP_Template/
 │   ├── pipeline.py           # AML pipeline orchestration only
 │   ├── logic/                # Reusable implementation (preprocessing, features, training)
 │   │   ├── customers.py          # Sample customer data generator
+│   │   ├── validate_contracts.py # Validates contracts against the standards
 │   │   ├── preprocessing.py
 │   │   ├── feature_engineering.py
 │   │   └── training.py
@@ -74,8 +93,9 @@ DS_DP_Template/
 1. Create the Conda environment from `configs/conda_train.yaml` (training) or `configs/conda_inference.yaml` (inference).
 2. Set parameters in `configs/config.yaml`; provide secrets via environment variables or Key Vault.
 3. Generate the sample data with `python src/logic/customers.py`.
-4. Develop logic in `src/logic/`, test it locally from `local/test_scripts/`.
-5. Wrap logic in a component under `src/components/<step>/` and wire it together in `src/pipeline.py`.
+4. Validate the contracts locally with `python src/logic/validate_contracts.py` (downloads the pinned schemas once).
+5. Develop logic in `src/logic/`, test it locally from `local/test_scripts/`.
+6. Wrap logic in a component under `src/components/<step>/` and wire it together in `src/pipeline.py`.
 
 ## Handover
 
