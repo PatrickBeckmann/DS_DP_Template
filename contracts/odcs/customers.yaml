@@ -14,7 +14,7 @@ tags: ['customer', 'sample']
 description:
   purpose: One row per customer with contact details, segment and lifetime value.
   limitations: Synthetic sample data. Email and name fields are personal data and must not leave the dev environment.
-  usage: Join on customer_id. Use segment and is_active to filter.
+  usage: Join on customer_id. Use segment and is_active to filter. Filter on is_active = true for current customers only.
 
 servers:
   - server: local_sample
