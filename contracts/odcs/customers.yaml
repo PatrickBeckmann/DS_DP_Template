@@ -4,7 +4,7 @@ kind: DataContract
 
 id: 1123864c-b047-40a0-88ea-a97d5586bd42
 name: customers
-version: 1.0.1
+version: 1.0.0
 status: active
 domain: customer
 dataProduct: customer-data-product
@@ -12,7 +12,7 @@ tenant: DKV
 tags: ['customer', 'sample']
 
 description:
-  purpose: One row per customer with contact details, segment and lifetime value.
+  purpose: One row per customer with contact details, segment and lifetime value, including the region of the main address.
   limitations: Synthetic sample data. Email and name fields are personal data and must not leave the dev environment.
   usage: Join on customer_id. Use segment and is_active to filter.
 
