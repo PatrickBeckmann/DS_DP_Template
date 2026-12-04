@@ -1,0 +1,68 @@
+name: Publish to governance
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "contracts/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: governance-publish
+  cancel-in-progress: false
+
+env:
+  PRODUCT_FOLDER: DP_Template
+  GOVERNANCE_REPO: PatrickBeckmann/DS_Governance_Agent
+
+jobs:
+  publish:
+    name: Publish contracts to the governance repository
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out product repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install tooling
+        run: pip install pyyaml jsonschema openapi-spec-validator
+
+      - name: Validate contracts before publishing
+        run: python src/logic/validate_contracts.py
+
+      - name: Check out governance repository
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.GOVERNANCE_REPO }}
+          token: ${{ secrets.GOVERNANCE_TOKEN }}
+          path: governance
+
+      - name: Publish each contract as the active version
+        run: |
+          set -euo pipefail
+          mapfile -t files < <(find contracts -name '*.yaml' | sort)
+          for file in "${files[@]}"; do
+            python governance/src/logic/governance.py publish "$PRODUCT_FOLDER" "$file"
+          done
+          python governance/src/logic/governance.py catalog
+
+      - name: Commit changes to the governance repository
+        working-directory: governance
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Governance repository already up to date"
+            exit 0
+          fi
+          git commit -m "Publish ${PRODUCT_FOLDER} from ${GITHUB_REPOSITORY}@${GITHUB_SHA:0:7}"
+          git push
