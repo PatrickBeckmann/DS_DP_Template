@@ -4,7 +4,7 @@ kind: DataContract
 
 id: 1123864c-b047-40a0-88ea-a97d5586bd42
 name: customers
-version: 1.0.0
+version: 1.0.1
 status: active
 domain: customer
 dataProduct: customer-data-product
@@ -96,7 +96,7 @@ schema:
             validValues: ['consumer', 'small_business', 'enterprise']
             name: segment is a known value
       - name: created_at
-        logicalType: timestamp
+        logicalType: string
         physicalType: timestamp
         required: true
         description: UTC timestamp when the customer was created, ISO 8601.
